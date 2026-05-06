@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WATSON-XD-BOT • WHATSAPP SESSION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #030305;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --neon: #00ffa3;
+      --neon2: #00d2ff;
+      --tg: #2CA5E0;
+      --text: #f0f2f5;
+      --muted: rgba(240, 242, 245, 0.5);
+    }
+
+    html { width: 100%; min-height: 100%; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 163, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 0% 100%, rgba(0, 210, 255, 0.05) 0%, transparent 40%);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Scanline Effect */
+    body::after {
+      content: " ";
+      position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      z-index: 10;
+      background-size: 100% 3px, 3px 100%;
+      pointer-events: none;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(140px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, var(--neon), transparent 70%);
+      top: -150px; left: -100px;
+      animation: drift 20s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, var(--neon2), transparent 70%);
+      bottom: -100px; right: -50px;
+      animation: drift 25s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift { 
+        from { transform: translate(0,0) scale(1); }
+        to { transform: translate(100px, 50px) scale(1.2); }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--neon);
+      background: rgba(0,255,163,0.05);
+      border: 1px solid rgba(0,255,163,0.2);
+      padding: 8px 24px;
+      border-radius: 4px;
+      margin-bottom: 40px; /* Increased margin */
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 48px; /* Increased margin */
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.1s;
+    }
+
+    .brand-name {
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -4px;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(255,255,255,0.1);
+    }
+
+    .brand-name .accent {
+      background: linear-gradient(to right, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-top: 20px;
+    }
+
+    .divider {
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 20px auto 40px;
+    }
+
+    /* ── GRIDS ── */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.2s;
+    }
+
+    .grid-social {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.3s;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 35px 25px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      text-decoration: none;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent, rgba(255,255,255,0.05));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateY(-8px);
+      border-color: var(--card-glow);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px var(--card-shadow);
+    }
+
+    .card-icon {
+      width: 50px; height: 50px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      background: var(--card-icon-bg);
+      border: 1px solid var(--card-icon-border);
+      transition: all 0.4s ease;
+    }
+
+    .card:hover .card-icon {
+      transform: scale(1.1) rotate(-8deg);
+      box-shadow: 0 0 15px var(--card-glow);
+    }
+
+    .card-label {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .card-desc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card-arrow {
+      position: absolute;
+      top: 25px; right: 25px;
+      color: var(--muted);
+      font-size: 20px;
+      transition: 0.3s;
+    }
+
+    .card:hover .card-arrow { color: #fff; transform: translate(3px, -3px); }
+
+    /* Colors */
+    .card-qr   { --card-glow: var(--neon);  --card-shadow: rgba(0,255,163,0.1); --card-icon-bg: rgba(0,255,163,0.05); --card-icon-border: rgba(0,255,163,0.2); }
+    .card-pair { --card-glow: var(--neon2); --card-shadow: rgba(0,210,255,0.1); --card-icon-bg: rgba(0,210,255,0.05); --card-icon-border: rgba(0,210,255,0.2); }
+    .card-gh   { --card-glow: #ffffff;      --card-shadow: rgba(255,255,255,0.05); --card-icon-bg: rgba(255,255,255,0.05); --card-icon-border: rgba(255,255,255,0.1); }
+    .card-wa   { --card-glow: #25d366;      --card-shadow: rgba(37,211,102,0.1); --card-icon-bg: rgba(37,211,102,0.05); --card-icon-border: rgba(37,211,102,0.2); }
+    .card-tg   { --card-glow: var(--tg);    --card-shadow: rgba(44,165,224,0.1); --card-icon-bg: rgba(44,165,224,0.05); --card-icon-border: rgba(44,165,224,0.2); }
+
+    .footer {
+      margin-top: 60px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      opacity: 0.6;
+    }
+
+    .footer a { color: var(--neon); text-decoration: none; font-weight: 600; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .grid-main, .grid-social { grid-template-columns: 1fr; }
+      .brand-name { font-size: 3.5rem; }
+      .wrapper { padding-top: 40px; }
+      .card { padding: 25px; flex-direction: row; align-items: center; }
+      .card-arrow { top: 50%; transform: translateY(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="wrapper">
+    <div class="badge">System Online</div>
+
+    <div class="brand">
+      <div class="brand-name">WATSON<span class="accent">-XD</span></div>
+      <div class="brand-sub">Neural Session Interface</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid-main">
+      <a class="card card-qr" onclick="window.open('/qrpage')" href="javascript:void(0)">
+        <div class="card-icon">⬛</div>
+        <div>
+          <div class="card-label">Visual Link</div>
+          <div class="card-desc">Instant QR authentication</div>
+        </div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card card-pair" onclick="window.open('/pair')" href="javascript:void(0)">
+        <div class="card-icon">🔑</div>
+        <div>
+          <div class="card-label">Pairing Code</div>
+          <div class="card-desc">Numeric terminal link</div>
+        </div>
+        <span class="card-arrow">↗</span>
+      </a>
+    </div>
+
+    <div class="grid-social">
+      <a class="card card-gh" onclick="window.open('https://github.com/watson-dev1/WEB-PAIR-QR')" href="javascript:void(0)">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        </div>
+        <div class="card-label" style="font-size: 14px;">Repo</div>
+      </a>
+
+      <a class="card card-wa" onclick="window.open('https://whatsapp.com/channel/0029Vb83Wvt11ulWCcEV6D2S')" href="javascript:void(0)">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        </div>
+        <div class="card-label" style="font-size: 14px;">Updates</div>
+      </a>
+
+      <a class="card card-tg" onclick="window.open('https://t.me/watson-xd3')" href="javascript:void(0)">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </div>
+        <div class="card-label" style="font-size: 14px;">Support</div>
+      </a>
+    </div>
+
+    <div class="footer">
+      Core Engine v4.0 &nbsp;•&nbsp; <a href="#">WATSON-XD-BOT</a>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, nodes = [], animId;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function initNodes() {
+      nodes = [];
+      const count = Math.min(Math.floor((W * H) / 15000), 80);
+      for (let i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 1.5 + 0.5,
+          opacity: Math.random() * 0.5 + 0.1
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1;
+        if (a.y < 0 || a.y > H) a.vy *= -1;
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 255, 163, ${(1 - dist / 150) * 0.15})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 255, 163, ${a.opacity})`;
+        ctx.fill();
+      }
+      animId = requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(animId);
+      resize(); initNodes(); draw();
+    });
+
+    resize(); initNodes(); draw();
+  </script>
+</body>
+</html>

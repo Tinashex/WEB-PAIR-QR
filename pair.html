@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WATSON-XD-BOT • PAIR CODE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #030305;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --neon: #00ffa3;
+      --neon2: #00d2ff;
+      --text: #f0f2f5;
+      --muted: rgba(240, 242, 245, 0.5);
+    }
+
+    html { width: 100%; min-height: 100%; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 163, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 0% 100%, rgba(0, 210, 255, 0.05) 0%, transparent 40%);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Neural Scanline Effect */
+    body::after {
+      content: " ";
+      position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      z-index: 10;
+      background-size: 100% 3px, 3px 100%;
+      pointer-events: none;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(140px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--neon), transparent 70%);
+      top: -200px; left: -200px;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, var(--neon2), transparent 70%);
+      bottom: -150px; right: -150px;
+      animation: drift 22s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift { 
+        from { transform: translate(0,0) scale(1); }
+        to { transform: translate(100px, 80px) scale(1.1); }
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(48px, 8vh, 80px) 24px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--neon2);
+      background: rgba(0,210,255,0.05);
+      border: 1px solid rgba(0,210,255,0.2);
+      padding: 8px 24px;
+      border-radius: 4px;
+      margin-bottom: 40px; /* NEW MARGIN */
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 48px; /* NEW MARGIN */
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.1s;
+    }
+
+    .brand-name {
+      font-size: clamp(3rem, 10vw, 5rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -4px;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(255,255,255,0.1);
+    }
+
+    .brand-name .accent {
+      background: linear-gradient(to right, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-top: 20px;
+    }
+
+    .divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon2), transparent);
+      margin: 20px auto 40px;
+      animation: fadeUp 0.8s both 0.2s;
+    }
+
+    /* ── CARD ── */
+    .card {
+      width: 100%;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 32px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.3s;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent, rgba(255,255,255,0.05));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .card-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    /* ── INPUT ROW ── */
+    .input-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--neon2);
+      font-weight: 600;
+    }
+
+    .phone-input {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 16px 16px 36px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: #fff;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .phone-input:focus {
+      border-color: var(--neon2);
+      background: rgba(0, 210, 255, 0.05);
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+    }
+
+    .submit-btn {
+      padding: 0 24px;
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid var(--neon2);
+      border-radius: 8px;
+      color: var(--neon2);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--neon2);
+      color: #000;
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── CODE BOX ── */
+    .code-box {
+      margin-top: 30px;
+      background: rgba(0, 255, 163, 0.03);
+      border: 1px solid rgba(0, 255, 163, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .code-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 15px;
+    }
+
+    .code-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: var(--neon);
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px rgba(0, 255, 163, 0.3);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: rgba(0, 255, 163, 0.1);
+      border: 1px solid var(--neon);
+      border-radius: 4px;
+      color: var(--neon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .copy-btn:hover {
+      background: var(--neon);
+      color: #000;
+      box-shadow: 0 0 15px var(--neon);
+    }
+
+    /* ── BACK LINK ── */
+    .back-link {
+      margin-top: 40px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-decoration: none;
+      transition: 0.3s;
+      animation: fadeUp 0.8s both 0.5s;
+    }
+
+    .back-link:hover { color: var(--neon2); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+      to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    @media (max-width: 480px) {
+      .input-row { flex-direction: column; }
+      .submit-btn { height: 54px; }
+      .brand-name { font-size: 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="wrapper">
+    <div class="badge">Authorization required</div>
+
+    <div class="brand">
+      <div class="brand-name">WATSON<span class="accent">-XD</span></div>
+      <div class="brand-sub">Neural Pair Interface</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title">Device Pairing</div>
+      <div class="card-hint">Format: CountryCode + Number (e.g. 263781330745)</div>
+
+      <div class="input-row">
+        <div class="input-wrap">
+          <span class="input-prefix">+</span>
+          <input
+            class="phone-input"
+            id="number"
+            type="number"
+            placeholder="263781..."
+            autocomplete="tel"
+          >
+        </div>
+        <button class="submit-btn" id="submit">GENERATE</button>
+      </div>
+
+      <div class="status" id="status" style="margin-top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px;"></div>
+      <div id="code-area"></div>
+    </div>
+
+    <a class="back-link" href="/">← TERMINATE & RETURN</a>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.0.0-alpha.1/axios.min.js"></script>
+  <script>
+    const numInput  = document.getElementById('number');
+    const submitBtn = document.getElementById('submit');
+    const statusEl  = document.getElementById('status');
+    const codeArea  = document.getElementById('code-area');
+
+    function setStatus(msg, type = '') {
+      statusEl.style.color = type === 'error' ? '#ff4d4d' : 'var(--neon2)';
+      statusEl.innerText = msg;
+    }
+
+    function showCode(code) {
+      codeArea.innerHTML = `
+        <div class="code-box">
+          <div class="code-label">Access Sequence</div>
+          <div class="code-value" id="code-val">${code}</div>
+          <button class="copy-btn" id="copy-btn">COPY SEQUENCE</button>
+        </div>`;
+
+      document.getElementById('copy-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('copy-btn');
+        const val = document.getElementById('code-val').innerText;
+        try {
+          await navigator.clipboard.writeText(val);
+          btn.innerText = "COPIED TO BUFFER";
+          setTimeout(() => { btn.innerText = "COPY SEQUENCE"; }, 2000);
+        } catch (e) {}
+      });
+    }
+
+    submitBtn.addEventListener('click', async () => {
+      const raw = numInput.value.replace(/[^0-9]/g, '');
+      codeArea.innerHTML = '';
+
+      if (!raw || raw.length < 10) {
+        setStatus('VALID PHONE NUMBER REQUIRED', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setStatus('REQUESTING NEURAL LINK...');
+
+      try {
+        const { data } = await axios(`/code?number=${raw}`);
+        setStatus('');
+        showCode(data.code || 'ERROR');
+      } catch (err) {
+        setStatus('CONNECTION FAILED', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // ── BACKGROUND CANVAS ──
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, nodes = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function init() {
+      nodes = [];
+      for (let i = 0; i < 60; i++) {
+        nodes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(0, 210, 255, 0.3)";
+      nodes.forEach(n => {
+        n.x += n.vx; n.y += n.vy;
+        if(n.x < 0 || n.x > W) n.vx *= -1;
+        if(n.y < 0 || n.y > H) n.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1, 0, Math.PI*2);
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.onresize = resize;
+    resize(); init(); draw();
+  </script>
+</body>
+</html>
